@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kriptografi Asimetris: Rabin, Rabin-p &amp; H-Rabin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="deck-viewport">
+    <div class="stage-scaler" id="stageScaler">
+
+      <!-- SLIDE 1: COVER -->
+      <section class="slide slide--cover active" data-slide="1" data-title="Sampul Presentasi">
+        <div class="cover-wave"></div>
+        <div class="cover-ring"></div>
+        <div class="cover-ring cover-ring--inner"></div>
+
+        <svg class="cover-clover" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="6" y="6" width="22" height="22" rx="11" fill="#99CB1F"/>
+          <rect x="36" y="6" width="22" height="22" rx="11" fill="#99CB1F"/>
+          <rect x="6" y="36" width="22" height="22" rx="11" fill="#99CB1F"/>
+          <rect x="36" y="36" width="22" height="22" rx="11" fill="#99CB1F"/>
+          <circle cx="32" cy="32" r="5" fill="#136139"/>
+        </svg>
+
+        <div class="cover-body">
+          <div class="cover-kicker">Kriptografi Asimetris</div>
+          <h1 class="cover-title">Rabin, Rabin-p &amp; H-Rabin</h1>
+          <p class="cover-subtitle">
+            Konsep matematis, visualisasi langkah perhitungan, penyelesaian ambiguitas akar kuadrat modulo, hingga perluasan modulus tiga prima.
+          </p>
+          <div class="cover-meta">
+            <span>Rabin Klasik</span>
+            <span class="dot">·</span>
+            <span>Rabin-p (Prime-Power)</span>
+            <span class="dot">·</span>
+            <span>H-Rabin (Three-Prime)</span>
+          </div>
+          <div class="cover-pills">
+            <span class="cover-pill">n = p · q (4 Akar)</span>
+            <span class="cover-pill">N = p² · q (1 Akar Unik)</span>
+            <span class="cover-pill">n = p · q · r (8 Akar)</span>
+          </div>
+        </div>
+
+        <svg class="ornament-bl" width="136" height="136" viewBox="0 0 136 136" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="covBL" x1="0" y1="136" x2="136" y2="0" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#3AA643"/>
+              <stop offset="1" stop-color="#C8E12A"/>
+            </linearGradient>
+          </defs>
+          <rect width="136" height="136" fill="url(#covBL)"/>
+          <g stroke="rgba(255,255,255,0.45)" stroke-width="10" stroke-linecap="square">
+            <path d="M26 26L52 52M110 26L84 52M26 110L52 84M110 110L84 84"/>
+            <rect x="54" y="54" width="28" height="28" transform="rotate(45 68 68)" fill="none" stroke-width="9"/>
+          </g>
+        </svg>
+
+        <svg class="ornament-br" width="320" height="205" viewBox="0 0 320 205" fill="none" aria-hidden="true">
+          <path d="M125 205C72 205 32 162 32 110C32 58 72 15 125 15H320V205H125Z" fill="#C4DC20" fill-opacity="0.88"/>
+          <rect x="92" y="138" width="67" height="67" fill="#0E5A2F"/>
+          <circle cx="125.5" cy="171.5" r="19" stroke="#083B1E" stroke-width="6"/>
+          <circle cx="125.5" cy="171.5" r="7" fill="#083B1E"/>
+          <rect x="159" y="138" width="46" height="67" fill="#073D1E"/>
+          <rect x="148" y="84" width="57" height="54" fill="#2A9B3C"/>
+          <rect x="158" y="93" width="16" height="16" rx="8" fill="#A7D828"/>
+          <rect x="179" y="93" width="16" height="16" rx="8" fill="#A7D828"/>
+          <rect x="158" y="114" width="16" height="16" rx="8" fill="#A7D828"/>
+          <rect x="179" y="114" width="16" height="16" rx="8" fill="#A7D828"/>
+          <rect x="205" y="84" width="115" height="121" fill="#A4D31D"/>
+          <g fill="#FFFFFF" fill-opacity="0.95">
+            <rect x="256" y="102" width="12" height="12"/>
+            <rect x="242" y="116" width="12" height="12"/>
+            <rect x="270" y="116" width="12" height="12"/>
+            <rect x="228" y="130" width="12" height="12"/>
+            <rect x="256" y="130" width="12" height="12"/>
+            <rect x="284" y="130" width="12" height="12"/>
+            <rect x="242" y="144" width="12" height="12"/>
+            <rect x="270" y="144" width="12" height="12"/>
+            <rect x="256" y="158" width="12" height="12"/>
+            <rect x="226" y="102" width="10" height="10"/>
+            <rect x="288" y="102" width="10" height="10"/>
+            <rect x="226" y="160" width="10" height="10"/>
+            <rect x="288" y="160" width="10" height="10"/>
+          </g>
+        </svg>
+      </section>
+
+      <!-- SLIDE 2: PETA MATERI -->
+      <section class="slide" data-slide="2" data-title="Peta Materi & Evolusi Keluarga Rabin">
+        <div class="slide-header-slot" data-chip="Pengantar" data-num="02 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Peta Materi: Evolusi Keluarga Algoritma Rabin</h2>
+          <div class="callout-banner">
+            Ketiga algoritma menggunakan enkripsi kuadrat sederhana <span class="math-inline">c = m² mod n</span>, namun berbeda pada struktur modulus dan cara menangani ambiguitas akar dekripsi.
+          </div>
+
+          <div class="flow-row" style="flex:1;align-items:stretch;">
+            <div class="card card--mint">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="step-badge">01</span>
+                <span class="card-tag card-tag--soft">Klasik (1979)</span>
+              </div>
+              <h3 class="card-title">Rabin Cryptosystem</h3>
+              <div class="math-box">n = p · q</div>
+              <ul class="clean-list">
+                <li>Dua prima Blum: <span class="math-inline">p ≡ q ≡ 3 (mod 4)</span></li>
+                <li>Kunci privat: pasangan <strong>(p, q)</strong></li>
+                <li>Dekripsi dengan CRT menghasilkan <strong>4 kandidat</strong> plaintext</li>
+                <li>Butuh skema redundansi/padding</li>
+              </ul>
+            </div>
+
+            <div class="flow-arrow">→</div>
+
+            <div class="card card--featured">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="step-badge">02</span>
+                <span class="card-tag">Tanpa Ambiguitas</span>
+              </div>
+              <h3 class="card-title">Rabin-p (Prime-Power)</h3>
+              <div class="math-box math-box--highlight">N = p² · q</div>
+              <ul class="clean-list">
+                <li>Diusulkan oleh <strong>Asbullah &amp; Ariffin</strong></li>
+                <li>Kunci privat cukup <strong>p saja</strong> (tanpa q)</li>
+                <li>Syarat ruang pesan: <strong>0 &lt; m &lt; p</strong></li>
+                <li>Hensel lifting menghasilkan <strong>1 plaintext unik</strong> tanpa padding</li>
+              </ul>
+            </div>
+
+            <div class="flow-arrow">→</div>
+
+            <div class="card card--sky">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="step-badge">03</span>
+                <span class="card-tag card-tag--soft">Multi-Prima (2014)</span>
+              </div>
+              <h3 class="card-title">H-Rabin Cryptosystem</h3>
+              <div class="math-box">n = p · q · r</div>
+              <ul class="clean-list">
+                <li>Diusulkan oleh <strong>Hayder R. Hashim</strong></li>
+                <li>Tiga prima: <span class="math-inline">p, q, r ≡ 3 (mod 4)</span></li>
+                <li>Ketahanan faktorisasi lebih tinggi</li>
+                <li>Dekripsi CRT 3-moduli menghasilkan <strong>8 kandidat</strong> plaintext</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer-note">
+            <div class="takeaway-line">Alur pembahasan: Fondasi Matematika → Rabin Klasik → Rabin-p → H-Rabin → Perbandingan &amp; Simulasi.</div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 3: LANDASAN TEORI + RODA MODULO -->
+      <section class="slide" data-slide="3" data-title="Landasan Teori: Akar Kuadrat Modulo & IFP">
+        <div class="slide-header-slot" data-chip="Fondasi" data-num="03 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Mengapa Kuadrat Modulo Menghasilkan Pasangan Akar?</h2>
+          <div class="callout-banner">
+            Keamanan Rabin setara dengan <strong>Integer Factorization Problem (IFP)</strong>. Memilih prima <span class="math-inline">p ≡ 3 (mod 4)</span> memberi rumus akar kuadrat tertutup, namun selalu berpasangan <span class="math-inline">±m<sub>p</sub></span>.
+          </div>
+
+          <div class="wheel-wrap">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="card card--mint">
+                <span class="card-tag">Alasan Pemilihan p = 4k + 3</span>
+                <p class="card-text">
+                  Jika <span class="math-inline">p ≡ 3 (mod 4)</span>, maka <span class="math-inline">(p + 1)</span> habis dibagi 4. Untuk residu kuadrat <span class="math-inline">c ≡ m² (mod p)</span>, akarnya dapat dihitung langsung:
+                </p>
+                <div class="math-box math-box--highlight">
+                  m<sub>p</sub> ≡ c<sup>(p + 1) / 4</sup> (mod p) &nbsp;&nbsp;&amp;&nbsp;&nbsp; m'<sub>p</sub> = p − m<sub>p</sub>
+                </div>
+              </div>
+
+              <div class="card card--amber">
+                <span class="card-tag card-tag--amber">Simetri Kuadrat Modulo</span>
+                <p class="card-text">
+                  Karena <span class="math-inline">(p − m)² ≡ (−m)² ≡ m² (mod p)</span>, maka dua plaintext berbeda selalu jatuh ke ciphertext yang sama. Pilih angka pada <strong>mod 11</strong>:
+                </p>
+                <div class="mod-btn-grid" id="modWheelButtons"></div>
+              </div>
+            </div>
+
+            <div class="card" style="align-items:center;justify-content:center;padding:14px 18px;background:#ffffff;">
+              <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                <span style="font-size:13px;font-weight:800;color:var(--emerald-800);">Visualisasi Peta m ↦ m² mod 11</span>
+                <span id="wheelReadout" class="card-tag" style="font-size:11.5px;">4² ≡ 7² ≡ 5 (mod 11)</span>
+              </div>
+              <svg id="modWheelSvg" viewBox="0 0 440 285" width="100%" height="260" aria-label="Visualisasi Pemetaan Kuadrat Modulo 11"></svg>
+              <div style="font-size:12px;color:var(--text-muted);text-align:center;">
+                Setiap residu kuadrat (kanan) menerima tepat <strong>2 panah</strong> simetris dari kiri (<span class="math-inline">m</span> dan <span class="math-inline">11 − m</span>).
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer-note">
+            <div class="takeaway-line">Untuk n = p · q, dua akar di mod p dan dua akar di mod q berpasangan menjadi 2 × 2 = 4 kandidat.</div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 4: RABIN KLASIK — ARSITEKTUR -->
+      <section class="slide" data-slide="4" data-title="Rabin Klasik: Key Generation & Encryption">
+        <div class="slide-header-slot" data-chip="Topik 1 · Rabin Klasik" data-num="04 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Rabin Cryptosystem: Key Generation &amp; Encryption</h2>
+          <div class="callout-banner">
+            Ditemukan oleh Michael O. Rabin (1979) sebagai sistem kriptografi asimetris dengan fungsi enkripsi paling sederhana (<span class="math-inline">e = 2</span>), jauh lebih cepat daripada RSA.
+          </div>
+
+          <div class="flow-row" style="flex:1;">
+            <div class="card card--mint">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="step-badge">01</span>
+                <h3 class="card-title">Key Generation</h3>
+              </div>
+              <ul class="clean-list" style="margin-top:4px;">
+                <li>Pilih 2 bilangan prima besar berbeda <span class="math-inline">p</span> dan <span class="math-inline">q</span> dalam bentuk <span class="math-inline">4k + 3</span> (<span class="math-inline">p ≡ q ≡ 3 (mod 4)</span>).</li>
+                <li>Hitung modulus publik:</li>
+              </ul>
+              <div class="math-box math-box--highlight">n = p × q</div>
+              <div class="grid-2" style="gap:8px;margin-top:auto;">
+                <div style="background:#fff;border:1px solid #cce3d5;border-radius:10px;padding:9px;text-align:center;">
+                  <div style="font-size:11px;font-weight:700;color:var(--text-muted);">KUNCI PUBLIK</div>
+                  <div style="font-size:18px;font-weight:800;color:var(--emerald-800);">n</div>
+                </div>
+                <div style="background:#fff;border:1px solid #cce3d5;border-radius:10px;padding:9px;text-align:center;">
+                  <div style="font-size:11px;font-weight:700;color:var(--text-muted);">KUNCI PRIVAT</div>
+                  <div style="font-size:18px;font-weight:800;color:#9f1239;">(p, q)</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flow-arrow">→</div>
+
+            <div class="card">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="step-badge">02</span>
+                <h3 class="card-title">Encryption</h3>
+              </div>
+              <ul class="clean-list" style="margin-top:4px;">
+                <li>Plaintext <span class="math-inline">m</span> (<span class="math-inline">0 ≤ m &lt; n</span>) disiapkan (umumnya ditambah bit redundansi untuk identifikasi).</li>
+                <li>Hitung ciphertext hanya dengan satu operasi kuadrat modular:</li>
+              </ul>
+              <div class="math-box math-box--highlight">c = m² mod n</div>
+              <div class="card card--amber" style="padding:12px 14px;margin-top:auto;">
+                <div style="font-size:12.5px;font-weight:700;color:#92400e;">Keunggulan Komputasi</div>
+                <div style="font-size:13px;color:var(--text-body);">RSA membutuhkan perpangkatan <span class="math-inline">m<sup>e</sup> mod n</span>; Rabin hanya mengkuadratkan pesan (<span class="math-inline">1× perkalian</span>).</div>
+              </div>
+            </div>
+
+            <div class="flow-arrow">→</div>
+
+            <div class="card card--rose">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="step-badge" style="background:#be123c;">03</span>
+                <h3 class="card-title" style="color:#881337;">Tantangan Dekripsi</h3>
+              </div>
+              <ul class="clean-list" style="margin-top:4px;">
+                <li>Fungsi kuadrat bukan bijektif (<strong>4-to-1</strong> pada <span class="math-inline">ℤ<sub>n</sub></span>).</li>
+                <li>Penerima memecah <span class="math-inline">m² ≡ c (mod n)</span> ke dua kongruensi:</li>
+              </ul>
+              <div class="math-box" style="border-color:#efc6cb;font-size:16px;">
+                m ≡ ±c<sup>(p+1)/4</sup> (mod p)<br/>
+                m ≡ ±c<sup>(q+1)/4</sup> (mod q)
+              </div>
+              <div style="font-size:13px;color:#881337;font-weight:600;margin-top:auto;">
+                Digabung via Chinese Remainder Theorem (CRT) → <strong>4 kandidat m</strong>.
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer-note">
+            <div class="takeaway-line">Keamanan Rabin terbukti ekuivalen dengan memfaktorkan n: memecahkan akar kuadrat sembarang mod n sama sulitnya dengan memfaktorkan n.</div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 5: RABIN KLASIK — SIMULASI ENKRIPSI & AKAR PARSIAL -->
+      <section class="slide" data-slide="5" data-title="Simulasi Rabin: Enkripsi & Akar Parsial" data-steps="4">
+        <div class="slide-header-slot" data-chip="Topik 1 · Simulasi Hitungan" data-num="05 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Simulasi Rabin Klasik: Enkripsi &amp; Pencarian Akar Parsial</h2>
+
+          <div class="sim-toolbar">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:800;color:var(--emerald-900);">Contoh: p = 3, q = 11, m = 7</span>
+              <div class="sim-progress-dots" data-dots-for="5"></div>
+            </div>
+            <div class="sim-btns">
+              <button class="btn-mini" data-action="replay">↺ Ulang</button>
+              <button class="btn-mini" data-action="autoplay">▶ Putar Otomatis</button>
+              <button class="btn-mini btn-mini--primary" data-action="next-step">Langkah Berikutnya →</button>
+            </div>
+          </div>
+
+          <div class="split-tree">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="card card--mint anim-step" data-step="1">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="step-badge">Langkah 1</span>
+                  <span style="font-size:12px;font-weight:700;color:var(--emerald-700);">Key Generation</span>
+                </div>
+                <div class="card-text">Cek prima: <span class="math-inline">3 ≡ 3</span> dan <span class="math-inline">11 ≡ 3 (mod 4)</span> ✓</div>
+                <div class="math-box math-box--highlight">n = 3 × 11 = 33</div>
+              </div>
+
+              <div class="card anim-step" data-step="2">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="step-badge">Langkah 2</span>
+                  <span style="font-size:12px;font-weight:700;color:var(--emerald-700);">Enkripsi (m = 7)</span>
+                </div>
+                <div class="math-box">c = 7² mod 33</div>
+                <div class="math-box math-box--highlight">c = 49 mod 33 = 16</div>
+              </div>
+            </div>
+
+            <div class="flow-arrow anim-step" data-step="3">⇒</div>
+
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="card card--sky anim-step" data-step="3">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="step-badge">Langkah 3a</span>
+                  <span style="font-size:12px;font-weight:700;color:#0c4a6e;">Akar Modulo p = 3</span>
+                </div>
+                <div class="card-text">
+                  <span class="math-inline">c mod 3 = 16 mod 3 = 1</span><br/>
+                  <span class="math-inline">m<sub>p</sub> = 1<sup>(3+1)/4</sup> mod 3 = 1¹ mod 3 = 1</span>
+                </div>
+                <div class="math-box" style="font-size:16px;">m ≡ ±1 (mod 3) &nbsp;⇒&nbsp; <strong>{ 1, 2 }</strong></div>
+              </div>
+
+              <div class="card card--sky anim-step" data-step="3">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="step-badge">Langkah 3b</span>
+                  <span style="font-size:12px;font-weight:700;color:#0c4a6e;">Akar Modulo q = 11</span>
+                </div>
+                <div class="card-text">
+                  <span class="math-inline">c mod 11 = 16 mod 11 = 5</span><br/>
+                  <span class="math-inline">m<sub>q</sub> = 5<sup>(11+1)/4</sup> mod 11 = 5³ mod 11 = 125 mod 11 = 4</span>
+                </div>
+                <div class="math-box" style="font-size:16px;">m ≡ ±4 (mod 11) &nbsp;⇒&nbsp; <strong>{ 4, 7 }</strong></div>
+              </div>
+            </div>
+
+            <div class="flow-arrow anim-step" data-step="4">⇒</div>
+
+            <div class="card card--amber anim-step" data-step="4" style="height:100%;justify-content:center;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="step-badge" style="background:#b45309;">Langkah 4</span>
+                <span style="font-size:12px;font-weight:700;color:#92400e;">4 Pasangan Sisa</span>
+              </div>
+              <p class="card-text">Kombinasi dari <span class="math-inline">{1, 2} × {4, 7}</span> membentuk 4 sistem kongruensi CRT:</p>
+              <div class="root-pair-grid">
+                <div class="pair-pill">(1, 4)</div>
+                <div class="pair-pill" style="border-color:var(--emerald-700);background:var(--mint-100);">(1, 7)</div>
+                <div class="pair-pill">(2, 4)</div>
+                <div class="pair-pill">(2, 7)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer-note">
+            <div class="takeaway-line">Keempat pasangan sisa ini digabungkan menggunakan CRT menjadi kandidat plaintext modulo 33.</div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 6: RABIN KLASIK — ANIMASI CRT 4 KOMBINASI -->
+      <section class="slide" data-slide="6" data-title="Dekripsi Rabin: Animasi CRT 4 Akar" data-steps="5">
+        <div class="slide-header-slot" data-chip="Topik 1 · Dekripsi CRT" data-num="06 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Dekripsi Rabin: Animasi CRT 4 Kombinasi Akar (mod 33)</h2>
+
+          <div class="sim-toolbar">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:800;color:var(--emerald-900);">Substitusi: x = a + 3k ≡ b (mod 11) &nbsp;|&nbsp; Invers 3⁻¹ mod 11 = 4</span>
+              <div class="sim-progress-dots" data-dots-for="6"></div>
+            </div>
+            <div class="sim-btns">
+              <button class="btn-mini" data-action="replay">↺ Ulang</button>
+              <button class="btn-mini" data-action="autoplay">▶ Putar Otomatis</button>
+              <button class="btn-mini btn-mini--primary" data-action="next-step">Langkah Berikutnya →</button>
+            </div>
+          </div>
+
+          <div class="crt-grid-4">
+            <div class="crt-card anim-step" data-step="1">
+              <div class="crt-card-head">
+                <span class="step-badge step-badge--soft">Pasangan 1 · (1, 4)</span>
+                <span class="crt-result-num">x₁ = 4</span>
+              </div>
+              <div class="math-box" style="font-size:15px;">
+                x = 1 + 3k ≡ 4 (mod 11) → 3k ≡ 3 → k ≡ 3·4 ≡ 1 (mod 11)
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-body);">
+                <span><strong>x₁</strong> = 1 + 3(1) = <strong>4</strong></span>
+                <span style="color:var(--text-muted);">Cek: 4² mod 33 = 16</span>
+              </div>
+            </div>
+
+            <div class="crt-card anim-step" data-step="2" data-winner="true">
+              <div class="crt-card-head">
+                <span class="step-badge">Pasangan 2 · (1, 7) ✓ ASLI</span>
+                <span class="crt-result-num" style="color:var(--emerald-700);">x₂ = 7</span>
+              </div>
+              <div class="math-box math-box--highlight" style="font-size:15px;">
+                x = 1 + 3k ≡ 7 (mod 11) → 3k ≡ 6 → k ≡ 6·4 ≡ 2 (mod 11)
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--emerald-900);font-weight:700;">
+                <span>x₂ = 1 + 3(2) = 7 (Plaintext Awal)</span>
+                <span>Cek: 7² mod 33 = 16 ✓</span>
+              </div>
+            </div>
+
+            <div class="crt-card anim-step" data-step="3">
+              <div class="crt-card-head">
+                <span class="step-badge step-badge--soft">Pasangan 3 · (2, 4)</span>
+                <span class="crt-result-num">x₃ = 26</span>
+              </div>
+              <div class="math-box" style="font-size:15px;">
+                x = 2 + 3k ≡ 4 (mod 11) → 3k ≡ 2 → k ≡ 2·4 ≡ 8 (mod 11)
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-body);">
+                <span><strong>x₃</strong> = 2 + 3(8) = <strong>26</strong></span>
+                <span style="color:var(--text-muted);">Cek: 26² mod 33 = 16</span>
+              </div>
+            </div>
+
+            <div class="crt-card anim-step" data-step="4">
+              <div class="crt-card-head">
+                <span class="step-badge step-badge--soft">Pasangan 4 · (2, 7)</span>
+                <span class="crt-result-num">x₄ = 29</span>
+              </div>
+              <div class="math-box" style="font-size:15px;">
+                x = 2 + 3k ≡ 7 (mod 11) → 3k ≡ 5 → k ≡ 20 ≡ 9 (mod 11)
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-body);">
+                <span><strong>x₄</strong> = 2 + 3(9) = <strong>29</strong></span>
+                <span style="color:var(--text-muted);">Cek: 29² mod 33 = 16</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-banner callout-banner--amber anim-step" data-step="5" style="margin-top:12px;margin-bottom:0;">
+            Hasil dekripsi lengkap: <strong>{4, 7, 26, 29}</strong>. Keempatnya valid secara matematis (semuanya dikuadratkan menjadi 16 mod 33), sehingga sistem membutuhkan <strong>redundansi/padding</strong> untuk memilih <strong>m = 7</strong>.
+          </div>
+
+          <div class="slide-footer-note">
+            <div class="takeaway-line">Masalah ambiguitas 4-ke-1 inilah yang memotivasi lahirnya varian Rabin-p.</div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 7: RABIN-P — KONSEP -->
+      <section class="slide" data-slide="7" data-title="Rabin-p: Solusi Tanpa Ambiguitas">
+        <div class="slide-header-slot" data-chip="Topik 2 · Rabin-p" data-num="07 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Rabin-p: Menghilangkan Ambiguitas Tanpa Padding</h2>
+          <div class="callout-banner">
+            Diusulkan oleh <strong>M. A. Asbullah &amp; M. R. K. Ariffin</strong> (<em>Prime-power Rabin</em>), Rabin-p memodifikasi modulus menjadi <span class="math-inline">N = p²q</span> agar dekripsi menghasilkan <strong>tepat satu plaintext unik</strong>.
+          </div>
+
+          <div class="grid-2" style="flex:1;">
+            <div class="card card--rose">
+              <span class="card-tag card-tag--rose">Masalah di Rabin Klasik (n = pq)</span>
+              <h3 class="card-title" style="color:#881337;">4 Kandidat &amp; Ketergantungan Padding</h3>
+              <ul class="clean-list" style="margin-top:4px;">
+                <li>Dekripsi menghasilkan 4 akar berbeda modulo <span class="math-inline">pq</span>.</li>
+                <li>Harus menyisipkan bit redundansi/padding di pesan (mengurangi kapasitas pesan murni).</li>
+                <li>Jika pesan acak tanpa pola, penerima tidak dapat menentukan akar mana yang benar.</li>
+                <li>Butuh kedua kunci privat <span class="math-inline">p</span> dan <span class="math-inline">q</span> serta perhitungan CRT penuh.</li>
+              </ul>
+            </div>
+
+            <div class="card card--featured">
+              <span class="card-tag">Inovasi Rabin-p (N = p²q)</span>
+              <h3 class="card-title">Dekripsi Deterministik dengan 1 Prima Privat</h3>
+              <ul class="clean-list" style="margin-top:4px;">
+                <li>Modulus publik berbentuk prime-power: <span class="math-inline">N = p² · q</span> dengan <span class="math-inline">p ≡ 3 (mod 4)</span>.</li>
+                <li>Kunci privat <strong>hanya satu bilangan prima <span class="math-inline">p</span></strong> (prima <span class="math-inline">q</span> tidak diperlukan untuk dekripsi).</li>
+                <li>Batasan ruang pesan: <span class="math-inline">0 &lt; m &lt; p</span>.</li>
+                <li>Akar diangkat dari <span class="math-inline">mod p</span> ke <span class="math-inline">mod p²</span> (Hensel lifting), lalu hanya <strong>1 akar</strong> yang memenuhi <span class="math-inline">m &lt; p</span>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer-note">
+            <div class="takeaway-line">Mengapa pasti unik? Jika ada dua akar x₁, x₂ &lt; p dan x₁² ≡ x₂² (mod p²), maka x₁ = x₂ karena selisih dan jumlahnya tak mungkin kelipatan p².</div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 8: RABIN-P — ARSITEKTUR & RUMUS -->
+      <section class="slide" data-slide="8" data-title="Arsitektur & Rumus Matematis Rabin-p">
+        <div class="slide-header-slot" data-chip="Topik 2 · Rumus Rabin-p" data-num="08 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Alur Kerja &amp; Rumus Matematis Rabin-p</h2>
+          <div class="callout-banner">
+            Proses dekripsi tidak memakai CRT terhadap <span class="math-inline">p</span> dan <span class="math-inline">q</span>, melainkan mengangkat akar kuadrat dari <span class="math-inline">mod p</span> menjadi <span class="math-inline">mod p²</span> menggunakan <strong>Hensel Lifting</strong>.
+          </div>
+
+          <div class="flow-row" style="flex:1;">
+            <div class="card card--mint" style="flex:0.88;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="step-badge">01</span>
+                <h3 class="card-title">Key Generation</h3>
+              </div>
+              <ul class="clean-list">
+                <li>Pilih prima <span class="math-inline">p ≡ 3 (mod 4)</span> dan prima <span class="math-inline">q</span>.</li>
+                <li>Hitung modulus:</li>
+              </ul>
+              <div class="math-box math-box--highlight">N = p² · q</div>
+              <div style="font-size:13.5px;color:var(--text-body);margin-top:auto;">
+                <strong>Publik:</strong> <span class="math-inline">N</span><br/>
+                <strong>Privat:</strong> <span class="math-inline">p</span> saja
+              </div>
+            </div>
+
+            <div class="flow-arrow">→</div>
+
+            <div class="card" style="flex:0.85;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="step-badge">02</span>
+                <h3 class="card-title">Encryption</h3>
+              </div>
+              <ul class="clean-list">
+                <li>Pastikan plaintext memenuhi syarat rentang:</li>
+              </ul>
+              <div class="math-box">0 &lt; m &lt; p</div>
+              <ul class="clean-list">
+                <li>Hitung ciphertext:</li>
+              </ul>
+              <div class="math-box math-box--highlight">c = m² mod N</div>
+            </div>
+
+            <div class="flow-arrow">→</div>
+
+            <div class="card card--featured" style="flex:1.35;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="step-badge">03</span>
+                <h3 class="card-title">Decryption (Hensel Lifting)</h3>
+              </div>
+              <div style="font-size:13.5px;color:var(--text-body);"><strong>1.</strong> Cari dua akar modulo <span class="math-inline">p</span>:</div>
+              <div class="math-box" style="font-size:15.5px;padding:7px 10px;">
+                m<sub>p</sub> = c<sup>(p+1)/4</sup> mod p &nbsp;&amp;&nbsp; m'<sub>p</sub> = p − m<sub>p</sub>
+              </div>
+              <div style="font-size:13.5px;color:var(--text-body);"><strong>2.</strong> Angkat ke modulo <span class="math-inline">p²</span> untuk masing-masing akar:</div>
+              <div class="math-box math-box--highlight" style="font-size:16px;padding:7px 10px;">
+                m<sub>p²</sub> ≡ m<sub>p</sub> −
+                <span class="frac"><span>m<sub>p</sub>² − c</span><span>2m<sub>p</sub></span></span>
+                (mod p²)
+              </div>
+              <div style="font-size:13.5px;color:var(--emerald-900);font-weight:700;">
+                <strong>3.</strong> Bandingkan <span class="math-inline">m<sub>p²</sub></span> dan <span class="math-inline">m'<sub>p²</sub></span> → pilih yang memenuhi <span class="math-inline">m &lt; p</span>.
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer-note">
+            <div class="takeaway-line">Keuntungan ganda: dekripsi lebih cepat (1 eksponensiasi mod p) dan penyimpanan kunci privat lebih ringkas.</div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 9: RABIN-P — SIMULASI HITUNGAN & GARIS BILANGAN -->
+      <section class="slide" data-slide="9" data-title="Simulasi Hitungan Rabin-p (Hensel Lifting)" data-steps="5">
+        <div class="slide-header-slot" data-chip="Topik 2 · Simulasi Hitungan" data-num="09 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Simulasi Rabin-p: Hensel Lifting &amp; Seleksi Akar Unik</h2>
+
+          <div class="sim-toolbar">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:800;color:var(--emerald-900);">Contoh: p = 11, q = 13, m = 7 (0 &lt; m &lt; 11)</span>
+              <div class="sim-progress-dots" data-dots-for="9"></div>
+            </div>
+            <div class="sim-btns">
+              <button class="btn-mini" data-action="replay">↺ Ulang</button>
+              <button class="btn-mini" data-action="autoplay">▶ Putar Otomatis</button>
+              <button class="btn-mini btn-mini--primary" data-action="next-step">Langkah Berikutnya →</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:14px;margin-bottom:12px;">
+            <div class="card card--mint anim-step" data-step="1" style="padding:12px 16px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <span class="step-badge">1. KeyGen &amp; Enkripsi</span>
+                <div style="font-size:13.5px;margin-top:5px;">N = 11² · 13 = <strong>1573</strong> &nbsp;|&nbsp; c = 7² mod 1573 = <strong>49</strong></div>
+              </div>
+              <div class="math-box math-box--highlight" style="font-size:16px;padding:7px 12px;">c = 49</div>
+            </div>
+
+            <div class="card card--sky anim-step" data-step="2" style="padding:12px 16px;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <span class="step-badge">2. Akar Modulo p = 11</span>
+                <div style="font-size:13.5px;margin-top:5px;">49 mod 11 = 5; (11+1)/4 = 3 → m<sub>p</sub> = 5³ mod 11 = <strong>4</strong></div>
+              </div>
+              <div class="math-box" style="font-size:15px;padding:7px 12px;">{ 4, 7 }</div>
+            </div>
+          </div>
+
+          <div class="hensel-tracks">
+            <div class="card anim-step" data-step="3" data-rejected="true" style="padding:13px 16px;gap:7px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="step-badge step-badge--soft">3a. Angkat Kandidat m<sub>p</sub> = 4 (mod 121)</span>
+                <span style="font-size:12px;font-weight:800;color:#dc2626;">DITOLAK ✗</span>
+              </div>
+              <div style="font-size:13px;color:var(--text-body);line-height:1.45;">
+                • <span class="math-inline">m<sub>p</sub>² − c = 4² − 49 = −33</span><br/>
+                • <span class="math-inline">2m<sub>p</sub> = 8</span> → Invers <span class="math-inline">8⁻¹ mod 121 = 106</span> (8×106 = 848 ≡ 1)<br/>
+                • <span class="math-inline">−33 · 106 = −3498 ≡ 11 (mod 121)</span>
+              </div>
+              <div class="math-box" style="font-size:15px;padding:6px 10px;">
+                m<sub>p²</sub> ≡ 4 − 11 = −7 ≡ <strong>114</strong> (mod 121) &nbsp;→&nbsp; 114 ≥ 11 ✗
+              </div>
+            </div>
+
+            <div class="card anim-step" data-step="4" data-winner="true" style="padding:13px 16px;gap:7px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="step-badge">3b. Angkat Kandidat m'<sub>p</sub> = 7 (mod 121)</span>
+                <span style="font-size:12px;font-weight:800;color:var(--emerald-700);">DITERIMA ✓</span>
+              </div>
+              <div style="font-size:13px;color:var(--text-body);line-height:1.45;">
+                • <span class="math-inline">(m'<sub>p</sub>)² − c = 7² − 49 = 0</span><br/>
+                • <span class="math-inline">2m'<sub>p</sub> = 14</span> → Karena pembilang = <strong>0</strong>, suku koreksi = <strong>0</strong><br/>
+                • Tidak perlu mencari invers modular
+              </div>
+              <div class="math-box math-box--highlight" style="font-size:15px;padding:6px 10px;">
+                m'<sub>p²</sub> ≡ 7 − 0 = <strong>7</strong> (mod 121) &nbsp;→&nbsp; 0 &lt; 7 &lt; 11 ✓
+              </div>
+            </div>
+          </div>
+
+          <div class="range-bar-wrap anim-step" data-step="5">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;gap:8px;flex-wrap:wrap;">
+              <span style="color:var(--emerald-800);">Zona Sah (0 &lt; m &lt; 11)</span>
+              <span style="color:#b91c1c;">Zona Di Luar Batas (11 ≤ m &lt; p² = 121)</span>
+            </div>
+            <div class="range-bar-track">
+              <div class="range-valid-zone"></div>
+              <div class="range-marker range-marker--win">m' = 7 ✓</div>
+              <div class="range-marker range-marker--lose">m = 114 ✗</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);font-weight:600;">
+              <span>0</span>
+              <span>p = 11</span>
+              <span>p² = 121</span>
+            </div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 10: H-RABIN — KONSEP -->
+      <section class="slide" data-slide="10" data-title="H-Rabin: Ekspansi ke Modulus Tiga Prima">
+        <div class="slide-header-slot" data-chip="Topik 3 · H-Rabin" data-num="10 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">H-Rabin Cryptosystem: Modulus Tiga Prima (p · q · r)</h2>
+          <div class="callout-banner">
+            Diperkenalkan oleh <strong>Hayder Raheem Hashim (2014)</strong> untuk meningkatkan kompleksitas faktorisasi dengan memperluas kunci privat menjadi <strong>tiga bilangan prima</strong>.
+          </div>
+
+          <div class="grid-3" style="flex:1;">
+            <div class="card card--mint">
+              <span class="step-badge">01</span>
+              <h3 class="card-title">Struktur Kunci H-Rabin</h3>
+              <ul class="clean-list">
+                <li>Pilih <strong>3 prima besar</strong> berbeda: <span class="math-inline">p, q, r ≡ 3 (mod 4)</span>.</li>
+                <li>Modulus publik: <span class="math-inline">n = p · q · r</span>.</li>
+                <li>Kunci privat: tripel <strong>(p, q, r)</strong>.</li>
+              </ul>
+              <div class="math-box math-box--highlight" style="margin-top:auto;">n = p × q × r</div>
+            </div>
+
+            <div class="card card--sky">
+              <span class="step-badge">02</span>
+              <h3 class="card-title">Mengapa 3 Prima?</h3>
+              <ul class="clean-list">
+                <li>Penyerang harus memecah <span class="math-inline">n</span> menjadi satu prima dan satu komposit (<span class="math-inline">qr</span>), lalu memfaktorkan komposit sisanya.</li>
+                <li>Meningkatkan ketahanan terhadap serangan faktorisasi pada struktur 2-prima (seperti metode Kraitchik).</li>
+                <li>Dapat dikombinasikan dengan protokol pertukaran kunci (<em>Shamir Three-Pass</em>) maupun kompresi data.</li>
+              </ul>
+            </div>
+
+            <div class="card card--amber">
+              <span class="step-badge" style="background:#b45309;">03</span>
+              <h3 class="card-title" style="color:#78350f;">Konsekuensi Desain</h3>
+              <ul class="clean-list">
+                <li>Enkripsi tetap ringan: <span class="math-inline">c = m² mod n</span>.</li>
+                <li>Karena ada <strong>3 moduli prima</strong>, masing-masing menghasilkan 2 akar (<span class="math-inline">±m<sub>p</sub>, ±m<sub>q</sub>, ±m<sub>r</sub></span>).</li>
+                <li>Jumlah kombinasi CRT berlipat dari 4 menjadi <strong>2³ = 8 kandidat akar</strong>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer-note">
+            <div class="takeaway-line">H-Rabin menukar kesederhanaan 4 akar (Rabin) dengan ketahanan struktur 3-prima yang menghasilkan 8 kandidat akar.</div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 11: H-RABIN — ALUR & RUMUS -->
+      <section class="slide" data-slide="11" data-title="Alur Enkripsi & Dekripsi H-Rabin">
+        <div class="slide-header-slot" data-chip="Topik 3 · Rumus H-Rabin" data-num="11 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Mekanisme Enkripsi &amp; Dekripsi CRT 3-Moduli pada H-Rabin</h2>
+          <div class="callout-banner">
+            Dekripsi H-Rabin menyelesaikan sistem 3 kongruensi secara serentak menggunakan <strong>Chinese Remainder Theorem (CRT)</strong> untuk 8 kombinasi tanda <span class="math-inline">(±m<sub>p</sub>, ±m<sub>q</sub>, ±m<sub>r</sub>)</span>.
+          </div>
+
+          <div class="grid-2" style="flex:1;">
+            <div class="card card--mint">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="step-badge">Tahap A</span>
+                <h3 class="card-title">Enkripsi &amp; Akar di Tiga Prima</h3>
+              </div>
+              <div class="math-box math-box--highlight">Enkripsi: c = m² mod (p · q · r)</div>
+              <p class="card-text">Saat dekripsi, karena <span class="math-inline">p, q, r ≡ 3 (mod 4)</span>, hitung akar parsial pada tiap prima:</p>
+              <div class="math-box" style="font-size:16px;flex-direction:column;align-items:flex-start;gap:4px;">
+                <div>• ±m<sub>p</sub> ≡ ±c<sup>(p+1)/4</sup> (mod p) &nbsp;→&nbsp; { m<sub>p</sub>, p − m<sub>p</sub> }</div>
+                <div>• ±m<sub>q</sub> ≡ ±c<sup>(q+1)/4</sup> (mod q) &nbsp;→&nbsp; { m<sub>q</sub>, q − m<sub>q</sub> }</div>
+                <div>• ±m<sub>r</sub> ≡ ±c<sup>(r+1)/4</sup> (mod r) &nbsp;→&nbsp; { m<sub>r</sub>, r − m<sub>r</sub> }</div>
+              </div>
+            </div>
+
+            <div class="card card--sky">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="step-badge">Tahap B</span>
+                <h3 class="card-title">Rekonstruksi CRT 3-Moduli (8 Akar)</h3>
+              </div>
+              <p class="card-text">Hitung modulus parsial dan invers modularnya:</p>
+              <div class="math-box" style="font-size:15px;">
+                N<sub>p</sub> = qr, &nbsp; b<sub>p</sub> = N<sub>p</sub>⁻¹ mod p &nbsp;|&nbsp;
+                N<sub>q</sub> = pr, &nbsp; b<sub>q</sub> = N<sub>q</sub>⁻¹ mod q &nbsp;|&nbsp;
+                N<sub>r</sub> = pq, &nbsp; b<sub>r</sub> = N<sub>r</sub>⁻¹ mod r
+              </div>
+              <p class="card-text">Untuk setiap dari <strong>8 tripel</strong> <span class="math-inline">(a<sub>p</sub>, a<sub>q</sub>, a<sub>r</sub>)</span>, hitung:</p>
+              <div class="math-box math-box--highlight" style="font-size:16px;">
+                x ≡ (a<sub>p</sub>·N<sub>p</sub>·b<sub>p</sub> + a<sub>q</sub>·N<sub>q</sub>·b<sub>q</sub> + a<sub>r</sub>·N<sub>r</sub>·b<sub>r</sub>) mod n
+              </div>
+              <div style="font-size:13px;font-weight:700;color:#0c4a6e;">
+                Identifikasi pesan asli dari 8 kandidat menggunakan pola redundansi / padding.
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer-note">
+            <div class="takeaway-line">Koefisien CRT (N<sub>p</sub>b<sub>p</sub>, N<sub>q</sub>b<sub>q</sub>, N<sub>r</sub>b<sub>r</sub>) cukup dihitung sekali per kunci dan dipakai berulang untuk semua 8 kombinasi.</div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 12: H-RABIN — SIMULASI 8 CABANG CRT -->
+      <section class="slide" data-slide="12" data-title="Simulasi H-Rabin: Animasi 8 Cabang CRT" data-steps="5">
+        <div class="slide-header-slot" data-chip="Topik 3 · Simulasi Hitungan" data-num="12 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Simulasi H-Rabin: Animasi Pohon 8 Kandidat Akar</h2>
+
+          <div class="sim-toolbar">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:800;color:var(--emerald-900);">Contoh: p = 3, q = 7, r = 11 (n = 231), m = 17</span>
+              <div class="sim-progress-dots" data-dots-for="12"></div>
+            </div>
+            <div class="sim-btns">
+              <button class="btn-mini" data-action="replay">↺ Ulang</button>
+              <button class="btn-mini" data-action="autoplay">▶ Putar Otomatis</button>
+              <button class="btn-mini btn-mini--primary" data-action="next-step">Langkah Berikutnya →</button>
+            </div>
+          </div>
+
+          <div class="hrabin-layout">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="card card--mint anim-step" data-step="1" style="padding:11px 14px;gap:5px;">
+                <span class="step-badge">1. Enkripsi</span>
+                <div style="font-size:13px;">n = 3 · 7 · 11 = <strong>231</strong></div>
+                <div class="math-box math-box--highlight" style="font-size:15px;padding:6px;">c = 17² mod 231 = 58</div>
+              </div>
+
+              <div class="card card--sky anim-step" data-step="2" style="padding:11px 14px;gap:5px;">
+                <span class="step-badge">2. Akar Parsial (c = 58)</span>
+                <div style="font-size:12.5px;line-height:1.5;">
+                  • mod 3: 58≡1 → 1¹=1 → <strong>{1, 2}</strong><br/>
+                  • mod 7: 58≡2 → 2²=4 → <strong>{4, 3}</strong><br/>
+                  • mod 11: 58≡3 → 3³=27≡5 → <strong>{5, 6}</strong>
+                </div>
+              </div>
+
+              <div class="card anim-step" data-step="3" style="padding:11px 14px;gap:5px;">
+                <span class="step-badge">3. Bobot CRT</span>
+                <div style="font-size:12.5px;line-height:1.5;">
+                  • N<sub>p</sub>=77, b<sub>p</sub>=2 → <strong>154</strong><br/>
+                  • N<sub>q</sub>=33, b<sub>q</sub>=3 → <strong>99</strong><br/>
+                  • N<sub>r</sub>=21, b<sub>r</sub>=10 → <strong>210</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:14px 16px;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13.5px;font-weight:800;color:var(--emerald-900);">4. Kombinasi 2 × 2 × 2 = 8 Cabang CRT: x = (154a<sub>p</sub> + 99a<sub>q</sub> + 210a<sub>r</sub>) mod 231</span>
+              </div>
+
+              <div class="hrabin-roots-grid">
+                <div class="hrabin-leaf anim-step" data-step="4">
+                  <span>(1, 4, 5)</span>
+                  <span>154 + 396 + 1050 → <strong>214</strong></span>
+                </div>
+                <div class="hrabin-leaf anim-step" data-step="4">
+                  <span>(1, 4, 6)</span>
+                  <span>154 + 396 + 1260 → <strong>193</strong></span>
+                </div>
+                <div class="hrabin-leaf anim-step" data-step="4">
+                  <span>(1, 3, 5)</span>
+                  <span>154 + 297 + 1050 → <strong>115</strong></span>
+                </div>
+                <div class="hrabin-leaf anim-step" data-step="4">
+                  <span>(1, 3, 6)</span>
+                  <span>154 + 297 + 1260 → <strong>94</strong></span>
+                </div>
+                <div class="hrabin-leaf anim-step" data-step="5">
+                  <span>(2, 4, 5)</span>
+                  <span>308 + 396 + 1050 → <strong>137</strong></span>
+                </div>
+                <div class="hrabin-leaf anim-step" data-step="5">
+                  <span>(2, 4, 6)</span>
+                  <span>308 + 396 + 1260 → <strong>116</strong></span>
+                </div>
+                <div class="hrabin-leaf anim-step" data-step="5">
+                  <span>(2, 3, 5)</span>
+                  <span>308 + 297 + 1050 → <strong>38</strong></span>
+                </div>
+                <div class="hrabin-leaf anim-step" data-step="5" data-winner="true">
+                  <span style="font-weight:800;color:var(--emerald-800);">(2, 3, 6) ✓</span>
+                  <span>308 + 297 + 1260 → <strong style="color:var(--emerald-700);">17 (ASLI)</strong></span>
+                </div>
+              </div>
+
+              <div class="callout-banner anim-step" data-step="5" style="margin:0;padding:9px 14px;font-size:13px;">
+                Semua 8 nilai {17, 38, 94, 115, 116, 137, 193, 214} memenuhi x² ≡ 58 (mod 231). Padding memilih <strong>m = 17</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 13: KEAMANAN & TRADE-OFF H-RABIN -->
+      <section class="slide" data-slide="13" data-title="Analisis Keamanan & Trade-Off H-Rabin">
+        <div class="slide-header-slot" data-chip="Topik 3 · Analisis Keamanan" data-num="13 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Keamanan &amp; Trade-Off pada Arsitektur Multi-Prima</h2>
+          <div class="callout-banner">
+            Menambah jumlah faktor prima memperkuat lapisan faktorisasi, namun berimplikasi langsung pada pertumbuhan jumlah akar dekripsi (<span class="math-inline">2<sup>k</sup></span>) dan biaya komputasi.
+          </div>
+
+          <div class="grid-2" style="flex:1;">
+            <div class="card card--mint">
+              <span class="card-tag">Keunggulan Keamanan H-Rabin</span>
+              <h3 class="card-title">Penghalang Faktorisasi Bertahap</h3>
+              <ul class="clean-list" style="margin-top:4px;">
+                <li><strong>Faktorisasi Dua Tahap:</strong> Penyerang harus memecah <span class="math-inline">n = p · q · r</span> menjadi satu prima dan satu komposit (<span class="math-inline">qr</span>), lalu memfaktorkan komposit tersebut.</li>
+                <li><strong>Ketahanan Kraitchik / Fermat:</strong> Faktor yang tersebar pada tiga prima mempersulit serangan berbasis selisih kuadrat.</li>
+                <li><strong>Fleksibilitas Protokol:</strong> Efektif dipadukan dengan protokol komunikasi tanpa tukar kunci (<em>Shamir Three-Pass</em>) atau kompresi <em>Golomb-Rice</em>.</li>
+              </ul>
+            </div>
+
+            <div class="card card--amber">
+              <span class="card-tag card-tag--amber">Trade-Off &amp; Catatan Praktis</span>
+              <h3 class="card-title" style="color:#78350f;">Biaya Dekripsi &amp; Ukuran Faktor</h3>
+              <ul class="clean-list" style="margin-top:4px;">
+                <li><strong>Pertumbuhan Kandidat Akar:</strong> Untuk <span class="math-inline">k</span> prima berbeda, terdapat <span class="math-inline">2<sup>k</sup></span> akar (<span class="math-inline">k=3 → 8 akar</span>), sehingga syarat redundansi harus cukup kuat.</li>
+                <li><strong>Ukuran Prima Tetap Krusial:</strong> Jika panjang bit total <span class="math-inline">n</span> terlalu kecil, masing-masing prima menjadi lebih pendek dan rentan terhadap <em>Elliptic Curve Method (ECM)</em>.</li>
+                <li><strong>Komputasi CRT:</strong> Dekripsi membutuhkan 3 eksponensiasi modular dan 8 evaluasi CRT.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="slide-footer-note">
+            <div class="takeaway-line">Tiga prima memperkaya kompleksitas struktur aljabar, namun ukuran bit tiap prima tetap wajib besar pada implementasi nyata.</div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 14: PERBANDINGAN KOMPREHENSIF -->
+      <section class="slide" data-slide="14" data-title="Perbandingan Rabin, Rabin-p & H-Rabin">
+        <div class="slide-header-slot" data-chip="Perbandingan" data-num="14 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Perbandingan Komprehensif: Rabin vs Rabin-p vs H-Rabin</h2>
+
+          <div class="table-scroll">
+            <table class="usu-table">
+              <thead>
+                <tr>
+                  <th style="width:22%;">Aspek</th>
+                  <th style="width:26%;">Rabin Klasik</th>
+                  <th style="width:26%;">Rabin-p (Prime-Power)</th>
+                  <th style="width:26%;">H-Rabin (Three-Prime)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Struktur Modulus</strong></td>
+                  <td><span class="math-inline">n = p · q</span> (2 prima)</td>
+                  <td><span class="math-inline">N = p² · q</span> (prime-power)</td>
+                  <td><span class="math-inline">n = p · q · r</span> (3 prima)</td>
+                </tr>
+                <tr>
+                  <td><strong>Kunci Privat</strong></td>
+                  <td>Pasangan <strong>(p, q)</strong></td>
+                  <td><strong>Hanya p</strong> (lebih ringkas)</td>
+                  <td>Tripel <strong>(p, q, r)</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Syarat Prima &amp; Pesan</strong></td>
+                  <td><span class="math-inline">p, q ≡ 3 (mod 4)</span>; <span class="math-inline">0 ≤ m &lt; n</span></td>
+                  <td><span class="math-inline">p ≡ 3 (mod 4)</span>; <strong>0 &lt; m &lt; p</strong></td>
+                  <td><span class="math-inline">p, q, r ≡ 3 (mod 4)</span>; <span class="math-inline">0 ≤ m &lt; n</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Metode Dekripsi</strong></td>
+                  <td>Akar mod p &amp; q + <strong>CRT 2-moduli</strong></td>
+                  <td>Akar mod p + <strong>Hensel Lifting mod p²</strong></td>
+                  <td>Akar mod p, q, r + <strong>CRT 3-moduli</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Jumlah Kandidat Akar</strong></td>
+                  <td><strong>4 kandidat</strong></td>
+                  <td><strong>1 kandidat unik</strong> ✓</td>
+                  <td><strong>8 kandidat</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Butuh Padding / Redundansi?</strong></td>
+                  <td>Ya (wajib pilih 1 dari 4)</td>
+                  <td><strong>Tidak perlu</strong> (unik via m &lt; p)</td>
+                  <td>Ya (wajib pilih 1 dari 8)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="metric-bars">
+            <div class="card" style="padding:11px 14px;gap:4px;">
+              <div style="font-size:12px;font-weight:800;color:var(--emerald-900);">Ambiguitas Kandidat Akar</div>
+              <div class="bar-row"><span style="width:65px;">Rabin-p</span><div class="bar-track"><div class="bar-fill" data-w="12.5"></div></div><span>1</span></div>
+              <div class="bar-row"><span style="width:65px;">Rabin</span><div class="bar-track"><div class="bar-fill" data-w="50"></div></div><span>4</span></div>
+              <div class="bar-row"><span style="width:65px;">H-Rabin</span><div class="bar-track"><div class="bar-fill" data-w="100"></div></div><span>8</span></div>
+            </div>
+
+            <div class="card" style="padding:11px 14px;gap:4px;">
+              <div style="font-size:12px;font-weight:800;color:var(--emerald-900);">Jumlah Komponen Kunci Privat</div>
+              <div class="bar-row"><span style="width:65px;">Rabin-p</span><div class="bar-track"><div class="bar-fill" data-w="33"></div></div><span>1 (p)</span></div>
+              <div class="bar-row"><span style="width:65px;">Rabin</span><div class="bar-track"><div class="bar-fill" data-w="66"></div></div><span>2 (p,q)</span></div>
+              <div class="bar-row"><span style="width:65px;">H-Rabin</span><div class="bar-track"><div class="bar-fill" data-w="100"></div></div><span>3 (p,q,r)</span></div>
+            </div>
+
+            <div class="card card--mint" style="padding:11px 14px;justify-content:center;">
+              <div style="font-size:12.5px;font-weight:800;color:var(--emerald-800);">Intisari Perbandingan</div>
+              <div style="font-size:12.5px;color:var(--text-body);line-height:1.4;">
+                <strong>Rabin-p</strong> unggul di determinisme &amp; efisiensi dekripsi; <strong>H-Rabin</strong> unggul di kompleksitas struktur modulus 3-prima.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 15: LAB SIMULATOR INTERAKTIF -->
+      <section class="slide" data-slide="15" data-title="Lab Simulator Interaktif Live">
+        <div class="slide-header-slot" data-chip="Demo Interaktif" data-num="15 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Lab Simulator Langsung: Uji Angka Rabin, Rabin-p &amp; H-Rabin</h2>
+
+          <div class="lab-shell">
+            <div class="card card--mint" style="padding:15px 16px;gap:11px;">
+              <div class="lab-tabs" id="labTabs">
+                <button class="lab-tab active" data-algo="rabin">Rabin</button>
+                <button class="lab-tab" data-algo="rabinp">Rabin-p</button>
+                <button class="lab-tab" data-algo="hrabin">H-Rabin</button>
+              </div>
+
+              <div class="lab-field-row">
+                <label class="lab-label">Prima p (4k+3)
+                  <input class="lab-input" id="inP" type="number" value="3" />
+                </label>
+                <label class="lab-label">Prima q
+                  <input class="lab-input" id="inQ" type="number" value="11" />
+                </label>
+              </div>
+
+              <div class="lab-field-row">
+                <label class="lab-label" id="wrapR" style="display:none;">Prima r (4k+3)
+                  <input class="lab-input" id="inR" type="number" value="11" />
+                </label>
+                <label class="lab-label" style="grid-column:span 1;">Plaintext m
+                  <input class="lab-input" id="inM" type="number" value="7" />
+                </label>
+              </div>
+
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-mini" id="btnPreset1">Contoh Dasar</button>
+                <button class="btn-mini" id="btnPreset2">Prima Sedang</button>
+              </div>
+
+              <button class="btn-mini btn-mini--primary" id="btnRunLab" style="justify-content:center;padding:10px;font-size:13.5px;">
+                ▶ Hitung &amp; Tampilkan Animasi
+              </button>
+
+              <div id="labError" style="font-size:12px;color:#b91c1c;font-weight:700;display:none;"></div>
+            </div>
+
+            <div class="lab-output" id="labOutput"></div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+      <!-- SLIDE 16: KESIMPULAN -->
+      <section class="slide" data-slide="16" data-title="Kesimpulan & Referensi">
+        <div class="slide-header-slot" data-chip="Penutup" data-num="16 / 16"></div>
+        <div class="slide-main">
+          <h2 class="slide-title">Kesimpulan: Memilih Varian Rabin yang Tepat</h2>
+
+          <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px;">
+            <div class="card conclusion-row">
+              <div class="conclusion-label">
+                <span style="color:var(--emerald-600);margin-right:8px;">01</span> Rabin Klasik
+              </div>
+              <div class="card-text">
+                Fondasi asimetris yang kuat setara IFP dengan enkripsi kuadrat sangat cepat (<span class="math-inline">c = m² mod pq</span>), namun menghasilkan <strong>4 kandidat akar</strong> sehingga wajib memakai skema redundansi.
+              </div>
+            </div>
+
+            <div class="card card--featured conclusion-row">
+              <div class="conclusion-label">
+                <span style="color:var(--emerald-700);margin-right:8px;">02</span> Rabin-p Variant
+              </div>
+              <div class="card-text">
+                Solusi paling efisien &amp; deterministik: memakai modulus <span class="math-inline">p²q</span>, kunci privat tunggal <span class="math-inline">p</span>, dan <em>Hensel lifting</em> dengan syarat <span class="math-inline">0 &lt; m &lt; p</span> untuk memperoleh <strong>1 plaintext unik</strong> tanpa padding.
+              </div>
+            </div>
+
+            <div class="card card--sky conclusion-row">
+              <div class="conclusion-label" style="color:#0c4a6e;">
+                <span style="color:#0284c7;margin-right:8px;">03</span> H-Rabin Variant
+              </div>
+              <div class="card-text">
+                Memperluas modulus menjadi tiga prima (<span class="math-inline">n = p · q · r</span>) demi ketahanan faktorisasi berlapis, dengan konsekuensi dekripsi CRT 3-moduli menghasilkan <strong>8 kandidat akar</strong>.
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:auto;padding-top:14px;">
+            <div style="font-size:13px;font-weight:800;color:var(--emerald-800);margin-bottom:4px;">Referensi</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">
+              • Rabin, M. O. (1979). <em>Digitalized Signatures and Public-Key Functions as Intractable as Factorization</em>.<br/>
+              • Asbullah, M. A., &amp; Ariffin, M. R. K. (2016). <em>Design of Rabin-like Cryptosystem without Decryption Failure (Rabin-p)</em>.<br/>
+              • Hashim, H. R. (2014). <em>H-Rabin Cryptosystem</em>, Journal of Mathematics and Statistics.
+            </div>
+          </div>
+        </div>
+        <div class="slide-ornaments-slot"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Presenter HUD -->
+  <div class="presenter-hud" id="presenterHud">
+    <button class="hud-btn" id="hudPrev" title="Slide Sebelumnya (←)">◀</button>
+    <span class="hud-counter" id="hudCounter">1 / 16</span>
+    <button class="hud-btn" id="hudNext" title="Slide Berikutnya (→)">▶</button>
+    <div class="hud-sep"></div>
+    <button class="hud-btn" id="hudStep" title="Langkah Animasi Berikutnya (Spasi)">✦ Langkah</button>
+    <button class="hud-btn" id="hudGrid" title="Semua Slide (G)">▦ Grid</button>
+    <button class="hud-btn" id="hudNotes" title="Poin Penting (N)">📝 Poin</button>
+    <span class="hud-timer" id="hudTimer" title="Stopwatch (T)">00:00</span>
+    <button class="hud-btn" id="hudFs" title="Layar Penuh (F)">⛶ Fullscreen</button>
+    <button class="hud-btn" id="hudHide" title="Sembunyikan Bar (H)">👁 Sembunyi</button>
+  </div>
+
+  <!-- Key Points Drawer -->
+  <aside class="notes-drawer" id="notesDrawer">
+    <div class="notes-head">
+      <span id="notesSlideLabel">Poin Penting · Slide 1</span>
+    </div>
+    <div class="notes-body" id="notesBody"></div>
+  </aside>
+
+  <!-- Slide Overview Modal -->
+  <div class="overview-modal" id="overviewModal">
+    <div class="overview-header">
+      <div>
+        <h3 style="font-size:20px;font-weight:800;">Daftar Slide Presentasi</h3>
+      </div>
+      <button class="hud-btn" id="closeOverview">✕ Tutup</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
